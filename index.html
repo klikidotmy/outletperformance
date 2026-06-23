@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLIKI — Dashboard Prestasi Outlet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:            #070B15;
+      --surface:       #0D1221;
+      --surface-hover: #111A2E;
+      --border:        #1A2540;
+      --text-1:        #EDF2FF;
+      --text-2:        #7A8FB8;
+      --text-3:        #3A4E72;
+      --green:         #00D285;
+      --green-bg:      rgba(0, 210, 133, 0.08);
+      --green-bd:      rgba(0, 210, 133, 0.2);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-1);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Dot-grid texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(79,127,255,0.18) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top radial glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 420px;
+      background: radial-gradient(ellipse, rgba(79,127,255,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ────────────────────────────── */
+    .site-header {
+      padding: 44px 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .brand .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: var(--text-1);
+      line-height: 1;
+      margin-bottom: 9px;
+    }
+
+    .brand .logo em {
+      font-style: normal;
+      color: #4F7FFF;
+    }
+
+    .brand .sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-3);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .clock-block {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .hq-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    #live-time {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-1);
+      letter-spacing: 0.02em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    #live-date {
+      display: block;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    /* ── RULE ───────────────────────────────── */
+    .rule {
+      height: 1px;
+      background: var(--border);
+      position: relative;
+      margin-bottom: 36px;
+    }
+
+    .rule::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -0.5px;
+      width: 56px;
+      height: 2px;
+      background: #4F7FFF;
+    }
+
+    /* ── GRID ───────────────────────────────── */
+    .grid-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--text-3);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .outlet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    /* ── CARD ───────────────────────────────── */
+    .card {
+      position: relative;
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 28px 26px;
+      overflow: hidden;
+      transition:
+        background     0.22s ease,
+        border-color   0.22s ease,
+        transform      0.22s ease,
+        box-shadow     0.22s ease;
+    }
+
+    /* Left accent strip */
+    .card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent, #4F7FFF);
+      opacity: 0.45;
+      border-radius: 14px 0 0 14px;
+      transition: opacity 0.22s ease;
+    }
+
+    /* Scan shimmer — the page's signature animation */
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        108deg,
+        transparent 10%,
+        rgba(255,255,255,0.04) 50%,
+        transparent 90%
+      );
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(79, 127, 255, 0.3);
+      transform: translateY(-4px);
+      box-shadow:
+        0 12px 40px rgba(0,0,0,0.45),
+        0 0 0 1px rgba(79,127,255,0.08);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+      animation: scan-card 0.55s ease forwards;
+    }
+
+    @keyframes scan-card {
+      from { transform: translateX(-120%) skewX(-12deg); }
+      to   { transform: translateX(220%)  skewX(-12deg); }
+    }
+
+    /* Big abbreviation watermark */
+    .watermark {
+      position: absolute;
+      right: 18px;
+      bottom: -6px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 78px;
+      font-weight: 700;
+      letter-spacing: -3px;
+      line-height: 1;
+      color: var(--accent, #4F7FFF);
+      opacity: 0.05;
+      user-select: none;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .card:hover .watermark {
+      opacity: 0.09;
+    }
+
+    /* Status badge */
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .status-pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Outlet name */
+    .card-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 0.95;
+      color: var(--text-1);
+      margin-bottom: 8px;
+    }
+
+    .card-loc {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-bottom: 28px;
+    }
+
+    /* Card divider */
+    .card-hr {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 16px;
+    }
+
+    /* CTA */
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent, #4F7FFF);
+      transition: gap 0.15s ease;
+    }
+
+    .card:hover .card-cta {
+      gap: 11px;
+    }
+
+    .card-cta .arr {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* ── FOOTER ─────────────────────────────── */
+    .site-footer {
+      padding: 32px 0 24px;
+      margin-top: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-hr {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 18px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    /* ── RESPONSIVE ─────────────────────────── */
+    @media (max-width: 620px) {
+      .site-header {
+        flex-direction: column;
+        gap: 20px;
+        padding: 32px 0 28px;
+      }
+
+      .clock-block {
+        text-align: left;
+      }
+
+      .outlet-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-name {
+        font-size: 32px;
+      }
+
+      .watermark {
+        font-size: 64px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="logo">KL<em>IK</em>I</div>
+        <div class="sub">Dashboard Prestasi Outlet</div>
+      </div>
+      <div class="clock-block">
+        <div class="hq-live">
+          <span class="live-dot"></span>
+          HQ Monitor
+        </div>
+        <span id="live-time">--:--:--</span>
+        <span id="live-date">---</span>
+      </div>
+    </header>
+
+    <div class="rule"></div>
+
+    <div class="grid-label">4 Outlet Aktif &mdash; Kedah, Malaysia</div>
+
+    <!-- OUTLET CARDS -->
+    <div class="outlet-grid">
+
+      <!-- KULIM -->
+      <a class="card"
+         style="--accent: #4F7FFF"
+         href="https://datastudio.google.com/reporting/2180fdd1-02e0-430e-9733-2b1f6d8e4ff8"
+         target="_blank"
+         rel="noopener noreferrer">
+        <span class="watermark" aria-hidden="true">KLM</span>
+        <div class="card-status"><span class="status-pip"></span>Aktif</div>
+        <div class="card-name">Kulim</div>
+        <div class="card-loc">Kulim, Kedah</div>
+        <div class="card-hr"></div>
+        <div class="card-cta">Buka Dashboard <span class="arr">→</span></div>
+      </a>
+
+      <!-- ALOR SETAR -->
+      <a class="card"
+         style="--accent: #F59E0B"
+         href="https://datastudio.google.com/reporting/9cfd1764-3bc9-4bc5-a420-373014355ec2"
+         target="_blank"
+         rel="noopener noreferrer">
+        <span class="watermark" aria-hidden="true">AS</span>
+        <div class="card-status"><span class="status-pip"></span>Aktif</div>
+        <div class="card-name">Alor Setar</div>
+        <div class="card-loc">Alor Setar, Kedah</div>
+        <div class="card-hr"></div>
+        <div class="card-cta">Buka Dashboard <span class="arr">→</span></div>
+      </a>
+
+      <!-- SG PETANI -->
+      <a class="card"
+         style="--accent: #10B981"
+         href="https://datastudio.google.com/reporting/7ec3071b-e82b-4bba-8b61-a4bcc2537ba3"
+         target="_blank"
+         rel="noopener noreferrer">
+        <span class="watermark" aria-hidden="true">SGP</span>
+        <div class="card-status"><span class="status-pip"></span>Aktif</div>
+        <div class="card-name">Sg Petani</div>
+        <div class="card-loc">Sungai Petani, Kedah</div>
+        <div class="card-hr"></div>
+        <div class="card-cta">Buka Dashboard <span class="arr">→</span></div>
+      </a>
+
+      <!-- PENDANG -->
+      <a class="card"
+         style="--accent: #EF4444"
+         href="https://datastudio.google.com/reporting/20a723de-25d2-4962-9b30-416e37c4f98d"
+         target="_blank"
+         rel="noopener noreferrer">
+        <span class="watermark" aria-hidden="true">PDG</span>
+        <div class="card-status"><span class="status-pip"></span>Aktif</div>
+        <div class="card-name">Pendang</div>
+        <div class="card-loc">Pendang, Kedah</div>
+        <div class="card-hr"></div>
+        <div class="card-cta">Buka Dashboard <span class="arr">→</span></div>
+      </a>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-hr"></div>
+      <div class="footer-inner">
+        <span>KLIKI HQ &middot; Kedah, Malaysia</span>
+        <span>Data dikuasakan oleh Google Looker Studio</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    function tick() {
+      const now = new Date();
+
+      document.getElementById('live-time').textContent =
+        now.toLocaleTimeString('ms-MY', {
+          hour:   '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+
+      document.getElementById('live-date').textContent =
+        now.toLocaleDateString('ms-MY', {
+          weekday: 'long',
+          day:     'numeric',
+          month:   'long',
+          year:    'numeric'
+        });
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+
+</body>
+</html>
